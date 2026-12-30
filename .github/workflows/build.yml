@@ -1,0 +1,20 @@
+name: Build Celeste Classic (armhf)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack repository bundle (phone uploads)
+        run: if [ -f cceleste-glos-repo.zip ]; then unzip -oq cceleste-glos-repo.zip -x '.github/*'; fi
+      - name: Cross-compile and package
+        run: docker run --rm -v "$PWD":/w -w /w debian:bookworm bash scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CelesteClassic-armhf
+          path: |
+            dist/*.zip
+            BUILD-INFO.txt
